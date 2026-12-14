@@ -97,6 +97,7 @@ Most other parameters are configured through the `Virtual Station` - mainly assi
 ![PowerFocus Virutal Station view](resources/ac-pf-virtual-station.png)
 
 You must configure the following:
+
 - In the `Licenses` section, selet the `Process Control` (or higher) license for the virtual station type
 - In the `Tool` section, select the tool you want to use for this virtual station. For (wireless) tools, connect and configure them through the `Tools` main menu first.
 - In the `Task` section, change the task and select the `Source` you defined before.
