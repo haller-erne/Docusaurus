@@ -78,113 +78,48 @@ Please contact [AtlasCopco](https://www.atlascopco.com) for information about cu
 
 See [PF600 manual](https://www.atlascopco.com/content/dam/atlas-copco/local-countries/germany/documents/Taschenbuch%20Power%20Focus%206000.pdf) for details about how to configure the tightening controller and enable OpenProtocol.
 
-<!--
-### Tool mode
+Basically you have to create a "source", then setup a "virtual station" with your tool and the source. Enable OpenProtocol for the "virtual station", so OGS can talk to the tool using the PF6/PF8 controller.
 
-The Nexo tools can operate in manual or automatic mode. For OGS to be able to control the tool, automatic mode is required. Depending on your requirements, you can configure the tool to enable switching modes through the tool display (not recommended).
+#### Setup a Source
 
-The mode must be setup as follows:
+The "Source" defines how to select a PSet in the tool. OGS requires a 1:1 mapping of the "Identifier number" (which is the OpenProtocol PSet number you define in the OGS workflow editor) and the activated PSet in the tool. To configure, select `Sources` from the main menu of the controller. This will show the "Sources" screen as shown below:
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+![PowerFocus Sources view](resources/ac-pf-sources.png)
 
-<Tabs>
-  <TabItem value="nexo-2" label="Nexo 2">
+Select "Tightening" now (OGS controls each rundown individually, it does not use batches). If there is not yet an entry in the sources list, click the `+` icon to add one. Then click the little arrow `>` next to the name to show the parmeters (right hand side in the screenshot above).
 
-![alt text](resources/nexo2-mode-simple.png)
+In the source parameters view, add the PSets to the list by clicking the bottom `+` button. Make sure to use a 1:1 mapping between the `Identifier number` column and the `Activates` column (which lists the Pset).
 
-The relevant settings are:
+#### Setup a virtual station
 
-- `ID code source`: must be set to OpenProtocol, so OGS can send the ID
-- `Operation mode settings`: set operation mode to `auto`
+Most other parameters are configured through the `Virtual Station` - mainly assign a tool and the source (see above) and enable the OpenProtocol communication. To access the `Virtual Station` configuration, click `Virtual Station` in the controller main menu. This will then show the virtual stations list as shown below:
 
-Make sure the set the `active column` to `A`!
+![PowerFocus Virutal Station view](resources/ac-pf-virtual-station.png)
 
-  </TabItem>
-  <TabItem value="nexo" label="Nexo">
+You must configure the following:
+- In the `Licenses` section, selet the `Process Control` (or higher) license for the virtual station type
+- In the `Tool` section, select the tool you want to use for this virtual station. For (wireless) tools, connect and configure them through the `Tools` main menu first.
+- In the `Task` section, change the task and select the `Source` you defined before.
+- In the `Protocols` section, select the `OpenProtocol` entry and set the parameters as outlined. Make a note of the `Server Port` setting, as this is needed in `station.ini`
 
-![alt text](resources/nexo-mode-simple.png)
+### PSet configuration notes
 
-The relevant settings are:
+The PowerFocus controllers support different loosen modes for a PSet:
 
-- `ID code source`: must be set to OpenProtocol, so OGS can send the ID
-- `Operation mode settings`: set operation mode to `auto`
+- no loosen
+- integrated loosen (in the PSet you define the loosen parameters)
+- loosen reference: in the PSet (multistep), you can reference another loosen PSet for loosening
 
-Make sure the set the `active column` to `A`!
+Note, that loosening programs as defined above are tied to the CCW start. To loosen, the operator has to switch the ring to CCW, before he can run the loosen PSet.
 
-  </TabItem>
-</Tabs>
+With OGS, there is another option: OGS can select a different PSet for loosen. Here you have two options:
 
-### OpenProtocol configuration
+- Define a real loosen program in the controller (then this needs CCW for starting)
+- Define a multistep tightening program with counterclockwise operation. This then allows using the CW start for loosening.
 
-#### Enable and configure OpenProtocol
+To select a different PSet for loosen with OGS, the [OpenProto] configuration for the tool **must** use `CHANNEL_<tool>_CCW_ACK=0`. 
 
-As OGS needs OpenProtocol to control the tool, the OpenProtocol (Data -> OpenProtocol) must be configured as follows:
-
-<Tabs>
-  <TabItem value="nexo-2" label="Nexo 2">
-
-![alt text](resources/nexo2-openprotocol.png)
-
-  </TabItem>
-  <TabItem value="nexo" label="Nexo">
-
-![alt text](resources/nexo-openprotocol.png)
-
-  </TabItem>
-</Tabs>
-
-
-#### Setup PLC signals
-
-To allow controlling the tool correctly, the PLC signals should be set up as follows:
-
-<Tabs>
-  <TabItem value="nexo-2" label="Nexo 2">
-
-![alt text](resources/nexo2-plc-table-1.png)
-![alt text](resources/nexo2-plc-table-2.png)
-
-  </TabItem>
-  <TabItem value="nexo" label="Nexo">
-
-![alt text](resources/nexo-plc-table-1.png)
-![alt text](resources/nexo-plc-table-2.png)
-
-  </TabItem>
-</Tabs>
-
-Important:
-- Never assign signal `En` to opctrl input 3.0 – this may enable the tool without
-  control of the heOGS software.
-- Never assign signal `En` to tool input 0.2 – this will enable the tool without
-  control of the heOGS software.
-- Always assign signal `CcwIgnore` or `CcwLock` to opctrl input 0.1. This allows 
-  OGS to reliably block loosening loosening, even if the network connection to the tool gets lost.
-
-### Using the integrated scanner
-
-Some Nexo models provide a built-in barcode scanner. This barcode scanner can be
-used instead of or in combination with any other ID-Code source in OGS. Using the
-Nexo scanner, it is therefore possible to start a workflow, select jobs or do other
-scan operations inside a workflow.
-
-Please see the Nexo system manual for detailed information about how to use and configure the scanner.  The following section shows a simple setup which allows the
-user to trigger the Nexo builtin scanner by pressing a button below the Nexo display.
-
-#### Configure OpenProtocol
-
-To enable ID-code forwarding, the option **Also forward ID-codes from non-selected sources** must be enabled in the OpenProtocol configuration (Home => Data => OpenProtocol):
-
-![alt text](resources/nexo2-openprotocol.png)
-
-#### Configure Mode setting
-
-To enable the scanner, add an `ID Input` step to the Mode (Home => Mode) settings as shown in the following screenshot:
-
-![alt text](resources/nexo2-mode-scanner.png)
-
--->
+Note, that it is recommended to set `CHANNEL_<tool>_CCW_ACK=1` in most cases, so loosen is only active when the CCW selector switch is set (so the operator does not unintentionally loosen).
 
 <!--
 ## Data output configuration
